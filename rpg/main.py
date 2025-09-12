@@ -26,6 +26,23 @@ def starten():
                 welt.aktueller_ort = welt.aktueller_ort.nachbarn[richtung]
                 print(welt.aktueller_ort.untersuchen())
 
+                # Siegbedingung: Bühne betreten
+                if "Bühne" in welt.aktueller_ort.name:
+                    balance = welt.spieler.balance
+                    if balance >= 2:
+                        print("\n✨ Du bist der Weiße Schwan! ✨")
+                        print("Deine Aufführung ist makellos, rein und zerbrechlich. Du hast gewonnen!")
+                        break
+                    elif balance <= -2:
+                        print("\n🌑 Du bist der Schwarze Schwan! 🌑")
+                        print("Du gibst dich ganz der Dunkelheit hin. Dein Tanz triumphiert – aber verzehrt dich. Sieg!")
+                        break
+                    else:
+                        print("\n🌀 Wahnsinn 🌀")
+                        print("Dein Inneres zerreißt im Moment der Aufführung. Realität und Illusion verschwimmen.")
+                        print("Du hast verloren.")
+                        break
+                     
                 # Spiel: Rivalin kann hier ein Objekt wegschnappen und man muss es sich wieder zurück gewinnen
                 if welt.aktueller_ort.objekte and random.random() < 0.5:  # 50% Chance
                     zielobjekt = random.choice(welt.aktueller_ort.objekte)
@@ -95,6 +112,7 @@ def starten():
 
 if __name__ == "__main__":
     starten()
+
 
 
 
