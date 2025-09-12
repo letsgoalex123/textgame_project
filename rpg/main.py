@@ -1,7 +1,9 @@
-from rpg.basis import SpielWelt
+from black_swan import BlackSwanWelt
+import random
 
 def starten():
-    welt = SpielWelt()
+    welt = BlackSwanWelt()
+    welt.initialisieren() 
     print("Willkommen zum Black Swan Abenteuer!")
     print("Befehle: 'ansehen', 'gehe <richtung>', 'nimm <objekt>', 'lege <objekt>', 'benutze <objekt>', 'inventar', 'ende'")
     print(welt.aktueller_ort.untersuchen())
@@ -18,9 +20,26 @@ def starten():
 
         elif befehl.startswith("gehe "):
             richtung = befehl.split(" ", 1)[1]
+
             if richtung in welt.aktueller_ort.nachbarn:
+                # Spieler bewegen
                 welt.aktueller_ort = welt.aktueller_ort.nachbarn[richtung]
                 print(welt.aktueller_ort.untersuchen())
+
+                # Spiel: Rivalin kann hier ein Objekt wegschnappen und man muss es sich wieder zurück gewinnen
+                if welt.aktueller_ort.objekte and random.random() < 0.5:  # 50% Chance
+                    zielobjekt = random.choice(welt.aktueller_ort.objekte)
+                    print(f"\n⚡ Die Rivalin war schneller und hat {zielobjekt.name} genommen!")
+                    welt.aktueller_ort.objekte.remove(zielobjekt)
+
+                    # Quiz-Kampf um das Objekt
+                    gewonnen = welt.rivalin.quiz(welt.spieler)
+                    if gewonnen:
+                        welt.spieler.inventar.append(zielobjekt)
+                        print(f"Du hast {zielobjekt.name} zurückgewonnen!")
+                    else:
+                        print(f"Die Rivalin behält {zielobjekt.name}. "
+                              f"(Balance: {welt.spieler.balance}, LP: {welt.spieler.lebenspunkte})")
             else:
                 print("Dorthin kannst du nicht gehen.")
 
@@ -76,5 +95,6 @@ def starten():
 
 if __name__ == "__main__":
     starten()
+
 
 

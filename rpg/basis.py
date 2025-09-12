@@ -1,135 +1,189 @@
-from colorama import Fore, Style, init
-init(autoreset=True)
+from abc import ABC, abstractmethod
+from enum import Enum
+import json 
 
 
-class SpielWelt:
+
+#   WELT
+
+
+class Welt(ABC):
+    """Abstrakte Basisklasse für eine Spielwelt."""
+
     def __init__(self):
-        # Orte der Black Swan Welt
-        studio = Ort(
-            Fore.CYAN + "Ballettstudio" + Style.RESET_ALL,
-            "Ein Raum voller Spiegel"
-        )
-        backstage = Ort(
-            Fore.MAGENTA + "Hinterbühne" + Style.RESET_ALL,
-            "Dunkles Licht"
-        )
-        buehne = Ort(
-            Fore.YELLOW + "Bühne" + Style.RESET_ALL,
-            "Die große Bühne mit schweren roten Vorhängen"
-        )
-        wohnung = Ort(
-            Fore.WHITE + "Wohnung" + Style.RESET_ALL,
-            "Ein kleiner, erdrückender Raum "
-        )
-        flur = Ort(
-            Fore.BLUE + "Flur" + Style.RESET_ALL,
-            "Schmal und endlos"
-        )
-        garderobe = Ort(
-            Fore.GREEN + "Garderobe" + Style.RESET_ALL,
-            "Ein enger Raum voller Make-up, Federn und Kostüme."
-        )
-        traumwelt = Ort(
-            Fore.RED + "Traumwelt" + Style.RESET_ALL,
-            "Ein surrealer Ort"
-        )
+        self.orte = []
+        self.spieler = None
+        self.aktueller_ort = None
 
-        # Räume verbinden
-        studio.nachbarn = {"osten": backstage, "sueden": flur}
-        backstage.nachbarn = {"westen": studio, "osten": buehne, "sueden": garderobe}
-        buehne.nachbarn = {"westen": backstage}
-        wohnung.nachbarn = {"norden": flur}
-        flur.nachbarn = {"norden": studio, "sueden": wohnung}
-        garderobe.nachbarn = {"norden": backstage, "osten": traumwelt}
-        traumwelt.nachbarn = {"westen": garderobe}
+    @abstractmethod
+    def initialisieren(self):
+        """Wird von Subklassen überschrieben, um Orte, Objekte und Spieler zu erzeugen."""
+        pass
 
-        # Beispielobjekte hinzufügen (Kostümteile & Symbole mit Balance-Effekt)
-        schuhe = BalanceObjekt("Schuhe", effekt=-1)
-        feder = BalanceObjekt("Feder",  effekt=-1)
-        maske = BalanceObjekt("Maske",  effekt=-1)
+    def bewegen(self, richtung: str) -> str:
+        """Bewegt den Spieler in die gewünschte Richtung, falls möglich."""
+        if richtung in self.aktueller_ort.nachbarn:
+            self.aktueller_ort = self.aktueller_ort.nachbarn[richtung]
+            return self.aktueller_ort.untersuchen()
+        return "Dorthin kannst du nicht gehen."
 
-        notenblatt = BalanceObjekt("Notenblatt", effekt=+1)
-        rose = BalanceObjekt("Rose",  effekt=+1)
-        kleid = BalanceObjekt("Weißes Kleid", effekt=+1)
+    def speichern(self, datei: str):
+        """Speichert den Zustand der Welt als JSON."""
+        with open(datei, "w", encoding="utf-8") as f:
+            json.dump(self.to_dict(), f, ensure_ascii=False, indent=2)
 
-        garderobe.objekte.append(schuhe)
-        backstage.objekte.append(feder)
-        wohnung.objekte.append(maske)
-        studio.objekte.append(notenblatt)
-        flur.objekte.append(rose)
-        traumwelt.objekte.append(kleid)
+    @classmethod
+    def laden(cls, datei: str):
+        """Lädt den Zustand der Welt aus JSON."""
+        with open(datei, "r", encoding="utf-8") as f:
+            daten = json.load(f)
+        # Hier könnte man mit from_dict arbeiten
+        raise NotImplementedError("from_dict muss in Subklassen implementiert werden.")
 
-        # Startpunkt
-        self.spieler = Charakter(name="Tänzerin")
-        self.aktueller_ort = wohnung
+    def to_dict(self):
+        """Serialisierung der Welt in ein Dictionary."""
+        return {
+            "aktueller_ort": self.aktueller_ort.name if self.aktueller_ort else None,
+            "spieler": self.spieler.to_dict() if self.spieler else None
+        }
+
+
+
+#   ORTE
 
 
 class Ort:
-    def __init__(self, name, beschreibung):
+    """Ein generischer Ort in der Spielwelt."""
+
+    def __init__(self, name: str, beschreibung: str):
         self.name = name
         self.beschreibung = beschreibung
-        self.nachbarn = {}
-        self.objekte = []
+        self.nachbarn: dict[str, "Ort"] = {}
+        self.objekte: list[Objekt] = []
 
-    def untersuchen(self):
+    def untersuchen(self) -> str:
         ausgaenge = ", ".join(self.nachbarn.keys()) or "keine"
         objekte = ", ".join(o.name for o in self.objekte) or "keine"
         return f"{self.name}: {self.beschreibung}\nAusgänge: {ausgaenge}\nObjekte: {objekte}"
 
 
+
+#   CHARAKTERE
+
+
 class Charakter:
+    """Ein generischer Charakter (Spieler oder NPC)."""
+
     def __init__(self, name="Held", lebenspunkte=10):
-        self.name = name
-        self.lebenspunkte = lebenspunkte
-        self.inventar = []
-        self.balance = 0 
+        self._name = name
+        self._lebenspunkte = lebenspunkte
+        self.inventar: list[Objekt] = []
 
-    def untersuchen(self):
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def lebenspunkte(self):
+        return self._lebenspunkte
+
+    def untersuchen(self) -> str:
         inv = ", ".join(obj.name for obj in self.inventar) if self.inventar else "nichts"
-        return f"{self.name} (LP: {self.lebenspunkte}, Balance: {self.balance}) trägt: {inv}"
+        return f"{self.name} (LP: {self.lebenspunkte}) trägt: {inv}"
+
+    def to_dict(self):
+        return {
+            "name": self._name,
+            "lebenspunkte": self._lebenspunkte,
+            "inventar": [obj.to_dict() for obj in self.inventar]
+        }
 
 
-# Basis-Klasse für Objekte
-class Objekt:
-    def __init__(self, name, beschreibung):
+
+#   OBJEKTE
+
+
+class Objekt(ABC):
+    """Basisklasse für alle Objekte im Spiel."""
+
+    def __init__(self, name: str, beschreibung: str):
         self.name = name
         self.beschreibung = beschreibung
 
-    def untersuchen(self):
+    def __str__(self):
+        return self.name
+
+    def untersuchen(self) -> str:
         return f"{self.name}: {self.beschreibung}"
 
-    def benutzen(self):
-        return f"Du hältst {self.name} in der Hand. Seine Bedeutung bleibt unklar."
+    @abstractmethod
+    def benutzen(self, charakter: Charakter = None) -> str:
+        """Wird von Unterklassen implementiert."""
+        pass
 
-
-#  Klasse für Balance-Objekte
-class BalanceObjekt(Objekt):
-    def __init__(self, name, beschreibung, effekt=0):
-        super().__init__(name, beschreibung)
-        self.effekt = effekt  # +1 = Weißer Schwan, -1 = Schwarzer Schwan
-
-    def benutzen(self, charakter=None):
-        if charakter:
-            charakter.balance += self.effekt
-            seite = "Weißer Schwan" if self.effekt > 0 else "Schwarzer Schwan"
-            return f"Du benutzt {self.name}. Du fühlst dich dem {seite} näher."
-        return super().benutzen()
+    def to_dict(self):
+        return {"name": self.name, "beschreibung": self.beschreibung}
 
 
 class Verbrauchsobjekt(Objekt):
-    def benutzen(self):
+    """Ein Objekt, das beim Benutzen verschwindet."""
+
+    def benutzen(self, charakter=None) -> str:
+        if charakter and self in charakter.inventar:
+            charakter.inventar.remove(self)
         return f"Du verbrauchst {self.name}. Es verschwindet."
 
 
 class Werkzeug(Objekt):
+    """Ein Objekt mit begrenzter Haltbarkeit."""
+
     def __init__(self, name, beschreibung, haltbarkeit=3):
         super().__init__(name, beschreibung)
         self.haltbarkeit = haltbarkeit
 
-    def benutzen(self):
+    def benutzen(self, charakter=None) -> str:
         if self.haltbarkeit > 0:
             self.haltbarkeit -= 1
             return f"Du benutzt {self.name}. Haltbarkeit übrig: {self.haltbarkeit}"
         else:
-            return f"{self.name} ist zerbrochen."
+            return f"{self.name} ist kaputt gegangen."
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["haltbarkeit"] = self.haltbarkeit
+        return data
+
+
+
+# Objekt mit Zuständen
+
+
+class StreichholzZustand(Enum):
+    NEU = "neu"
+    BRENNEND = "brennend"
+    ABGEBRANNT = "abgebrannt"
+
+
+class Streichholz(Objekt):
+    """Beispiel für ein Objekt mit Zuständen."""
+
+    def __init__(self):
+        super().__init__("Streichholz", "Ein kleines Holzstäbchen.")
+        self.zustand = StreichholzZustand.NEU
+
+    def benutzen(self, charakter=None) -> str:
+        if self.zustand == StreichholzZustand.NEU:
+            self.zustand = StreichholzZustand.BRENNEND
+            return "Das Streichholz entzündet sich!"
+        elif self.zustand == StreichholzZustand.BRENNEND:
+            self.zustand = StreichholzZustand.ABGEBRANNT
+            return "Das Streichholz brennt so langsam ab."
+        else:
+            return "Das Streichholz brennt nicht mehr und kann nicht mehr genutzt werden."
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["zustand"] = self.zustand.value
+        return data
+
 
