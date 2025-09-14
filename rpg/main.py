@@ -1,18 +1,55 @@
 from black_swan import BlackSwanWelt
+from university import UniversityWelt
 import random
+from colorama import Fore, Style
+import sys, time
+import json
+
+
+# Hilfsfunktion für dramatischen Textfluss
+def slow_print(text, delay=0.04):
+    for char in text:
+        sys.stdout.write(char)
+        sys.stdout.flush()
+        time.sleep(delay)
+    print()
+
+
+# Intro-Bildschirm
+def intro():
+    print(Fore.MAGENTA + "=" * 60)
+    print(Fore.CYAN + Style.BRIGHT + "     Willkommen zu deinem Adventure Framework!")
+    print(Fore.MAGENTA + "=" * 60 + Style.RESET_ALL)
+    print()
+    print("Wähle dein Abenteuer:")
+    print("1) Black Swan (Ballett & Wahnsinn)")
+    print("2) Universität (Highscore oder Exmatrikulation)")
+    print()
+
 
 def starten():
-    welt = BlackSwanWelt()
-    welt.initialisieren() 
-    print("Willkommen zum Black Swan Abenteuer!")
-    print("Befehle: 'ansehen', 'gehe <richtung>', 'nimm <objekt>', 'lege <objekt>', 'benutze <objekt>', 'inventar', 'ende'")
+    intro()
+    wahl = input("> ").strip()
+
+    if wahl == "1":
+        welt = BlackSwanWelt()
+        welt.initialisieren()
+        print(Fore.MAGENTA + "\n--- Du betrittst die Welt von Black Swan ---\n" + Style.RESET_ALL)
+    elif wahl == "2":
+        welt = UniversityWelt()
+        welt.initialisieren()
+        print(Fore.GREEN + "\n--- Willkommen an der Universität ---\n" + Style.RESET_ALL)
+    else:
+        print("Ungültige Auswahl, Spiel wird beendet.")
+        return
+
     print(welt.aktueller_ort.untersuchen())
 
     while True:
         befehl = input("> ").strip().lower()
 
         if befehl == "ende":
-            print("Auf Wiedersehen, Tänzerin...")
+            print("Spiel beendet. Auf Wiedersehen!")
             break
 
         elif befehl == "ansehen":
@@ -22,41 +59,28 @@ def starten():
             richtung = befehl.split(" ", 1)[1]
 
             if richtung in welt.aktueller_ort.nachbarn:
-                # Spieler bewegen
                 welt.aktueller_ort = welt.aktueller_ort.nachbarn[richtung]
                 print(welt.aktueller_ort.untersuchen())
 
-                # Siegbedingung: Bühne betreten
-                if "Bühne" in welt.aktueller_ort.name:
-                    balance = welt.spieler.balance
-                    if balance >= 2:
-                        print("\n✨ Du bist der Weiße Schwan! ✨")
-                        print("Deine Aufführung ist makellos, rein und zerbrechlich. Du hast gewonnen!")
+                # Siegbedingungen prüfen
+                if hasattr(welt, "check_siegbedingung"):
+                    if welt.check_siegbedingung():
                         break
-                    elif balance <= -2:
-                        print("\n🌑 Du bist der Schwarze Schwan! 🌑")
-                        print("Du gibst dich ganz der Dunkelheit hin. Dein Tanz triumphiert – aber verzehrt dich. Sieg!")
-                        break
-                    else:
-                        print("\n🌀 Wahnsinn 🌀")
-                        print("Dein Inneres zerreißt im Moment der Aufführung. Realität und Illusion verschwimmen.")
-                        print("Du hast verloren.")
-                        break
-                     
-                # Spiel: Rivalin kann hier ein Objekt wegschnappen und man muss es sich wieder zurück gewinnen
-                if welt.aktueller_ort.objekte and random.random() < 0.5:  # 50% Chance
-                    zielobjekt = random.choice(welt.aktueller_ort.objekte)
-                    print(f"\n⚡ Die Rivalin war schneller und hat {zielobjekt.name} genommen!")
-                    welt.aktueller_ort.objekte.remove(zielobjekt)
 
-                    # Quiz-Kampf um das Objekt
-                    gewonnen = welt.rivalin.quiz(welt.spieler)
-                    if gewonnen:
-                        welt.spieler.inventar.append(zielobjekt)
-                        print(f"Du hast {zielobjekt.name} zurückgewonnen!")
-                    else:
-                        print(f"Die Rivalin behält {zielobjekt.name}. "
-                              f"(Balance: {welt.spieler.balance}, LP: {welt.spieler.lebenspunkte})")
+                # Rivalin (nur in Black Swan Welt)
+                if hasattr(welt, "rivalin"):
+                    if welt.aktueller_ort.objekte and random.random() < 0.5:
+                        zielobjekt = random.choice(welt.aktueller_ort.objekte)
+                        print(f"\n⚡ Die Rivalin war schneller und hat {zielobjekt.name} genommen!")
+                        welt.aktueller_ort.objekte.remove(zielobjekt)
+
+                        gewonnen = welt.rivalin.quiz(welt.spieler)
+                        if gewonnen:
+                            welt.spieler.inventar.append(zielobjekt)
+                            print(f"Du hast {zielobjekt.name} zurückgewonnen!")
+                        else:
+                            print(f"Die Rivalin behält {zielobjekt.name}. "
+                                  f"(Balance: {welt.spieler.balance}, LP: {welt.spieler._lebenspunkte})")
             else:
                 print("Dorthin kannst du nicht gehen.")
 
@@ -106,12 +130,30 @@ def starten():
         elif befehl == "inventar":
             print(welt.spieler.untersuchen())
 
+        elif befehl.startswith("speichern "):
+            datei = befehl.split(" ", 1)[1]
+            welt.speichern(datei)
+            print(f"Spiel gespeichert in {datei}.")
+
+        elif befehl.startswith("laden "):
+            datei = befehl.split(" ", 1)[1]
+            with open(datei, "r", encoding="utf-8") as f:
+                daten = json.load(f)
+            if isinstance(welt, BlackSwanWelt):
+                welt = BlackSwanWelt.from_dict(daten)
+            else:
+                welt = UniversityWelt.from_dict(daten)
+            print(f"Spiel aus {datei} geladen.")
+            print(welt.aktueller_ort.untersuchen())
+
         else:
             print("Unbekannter Befehl :(")
 
 
 if __name__ == "__main__":
     starten()
+
+
 
 
 

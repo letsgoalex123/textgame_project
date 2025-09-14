@@ -1,0 +1,8 @@
+{
+  "aktueller_ort": "\u001b[37mWohnung\u001b[0m",
+  "spieler": {
+    "name": "Tänzerin",
+    "lebenspunkte": 10,
+    "inventar": []
+  }
+}

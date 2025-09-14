@@ -8,7 +8,7 @@ import json
 
 
 class Welt(ABC):
-    """Abstrakte Basisklasse für eine Spielwelt."""
+    ""Basisklasse für eine Spielwelt."""
 
     def __init__(self):
         self.orte = []
@@ -17,11 +17,11 @@ class Welt(ABC):
 
     @abstractmethod
     def initialisieren(self):
-        """Wird von Subklassen überschrieben, um Orte, Objekte und Spieler zu erzeugen."""
+        """Das wird von Subklassen überschrieben, um Orte, Objekte und Spieler zu erzeugen."""
         pass
 
     def bewegen(self, richtung: str) -> str:
-        """Bewegt den Spieler in die gewünschte Richtung, falls möglich."""
+        """Bewegt den Spieler in die Richtung, in die er gehen will."""
         if richtung in self.aktueller_ort.nachbarn:
             self.aktueller_ort = self.aktueller_ort.nachbarn[richtung]
             return self.aktueller_ort.untersuchen()
@@ -165,7 +165,7 @@ class StreichholzZustand(Enum):
 
 
 class Streichholz(Objekt):
-    """Beispiel für ein Objekt mit Zuständen."""
+    """ein objekt"""
 
     def __init__(self):
         super().__init__("Streichholz", "Ein kleines Holzstäbchen.")

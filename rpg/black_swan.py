@@ -22,7 +22,7 @@ class BalanceObjekt(Objekt):
 
     def benutzen(self, charakter: Charakter = None) -> str:
         if charakter:
-            # Balance-Wert am Charakter hinzufügen (per Attribute Injection)
+            
             if not hasattr(charakter, "balance"):
                 charakter.balance = 0
             charakter.balance += self.effekt
@@ -106,6 +106,31 @@ class BlackSwanWelt(Welt):
         # Rivalin wird in die Welt eingefügt
         self.rivalin = Rivalin()
 
+    @classmethod
+    def from_dict(cls, daten: dict):
+        """Rekonstruiert eine gespeicherte Black Swan Welt."""
+        welt = cls()
+        welt.initialisieren()
+
+        # Spieler wiederherstellen
+        spieler_daten = daten.get("spieler", {})
+        welt.spieler._name = spieler_daten.get("name", "Tänzerin")
+        welt.spieler._lebenspunkte = spieler_daten.get("lebenspunkte", 10)
+        welt.spieler.balance = spieler_daten.get("balance", 0)
+
+        # Inventar rekonstruieren
+        welt.spieler.inventar = [BalanceObjekt(obj["name"], obj["beschreibung"])
+                                 for obj in spieler_daten.get("inventar", [])]
+
+        # Aktueller Ort
+        ort_name = daten.get("aktueller_ort")
+        for ort in welt.orte:
+            if ort.name == ort_name:
+                welt.aktueller_ort = ort
+                break
+
+        return welt
+
 class Rivalin(Charakter):
     def __init__(self):
         super().__init__(name="Rivalin", lebenspunkte=5)
@@ -125,6 +150,6 @@ class Rivalin(Charakter):
         else:
             print("Falsch! Die Rivalin lacht höhnisch und behält das Objekt.")
             # Strafe: Spieler verliert Balance und LP
-            spieler.lebenspunkte -= 1
+            spieler._lebenspunkte -= 1
             spieler.balance = getattr(spieler, "balance", 0) - 1
             return False
