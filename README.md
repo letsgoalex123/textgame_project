@@ -10,20 +10,20 @@ Ein textbasiertes Adventure-Spiel mit zwei Welten:
 ## Installation & Start
 
 1. Repository klonen:
-   ```bash
+  
    git clone <REPO-URL>
    cd textgame_projekt
 
 ### Abhängigkeiten installieren:
-    ```bash
+    
     pip install colorama
 
 ### Spiel starten
-    ```bash
+    
     pip -m rpg.main
 
 ### Tests ausführen: 
-   ```bash
+   
    python -m unittest
 
 ### Steuerung
