@@ -1,5 +1,15 @@
-from black_swan import BlackSwanWelt
-from university import UniversityWelt
+"""
+Hauptmodul für das Adventure-Framework.
+
+Der Spieler kann zwischen zwei Welten wählen:
+- Black Swan 
+- Universität 
+
+Das Spiel läuft in einer Eingabe-Schleife, in der der Spieler Befehle eingibt.
+"""
+
+from rpg.black_swan import BlackSwanWelt
+from rpg.university import UniversityWelt
 import random
 from colorama import Fore, Style
 import sys, time
@@ -7,8 +17,14 @@ import json
 import os
 
 
-# Hilfsfunktion für dramatischen Textfluss
 def slow_print(text, delay=0.04):
+    """
+    Gibt Text mit einer Verzögerung Zeichen für Zeichen aus.
+
+    Args:
+        text (str): Der auszugebende Text.
+        delay (float): Zeit in Sekunden zwischen den Zeichen.
+    """
     for char in text:
         sys.stdout.write(char)
         sys.stdout.flush()
@@ -16,8 +32,10 @@ def slow_print(text, delay=0.04):
     print()
 
 
-# Intro-Bildschirm
 def intro():
+    """
+    Zeigt den Intro-Bildschirm und die Auswahlmöglichkeiten für den Spieler.
+    """
     print(Fore.MAGENTA + "=" * 60)
     print(Fore.CYAN + Style.BRIGHT + "     Willkommen zu deinem Adventure Framework!")
     print(Fore.MAGENTA + "=" * 60 + Style.RESET_ALL)
@@ -28,16 +46,32 @@ def intro():
     print()
 
 
-# Hilfsfunktion für Hinweis
 def get_hint(antwort: str) -> str:
-    """Gibt einen Hinweis zurück: die ersten Buchstaben und einige Platzhalter."""
+    """
+    Erzeugt einen Hinweis für eine Quiz-Antwort.
+
+    Zeigt die ersten Buchstaben der Antwort und Platzhalter.
+
+    Args:
+        antwort (str): Die richtige Antwort.
+
+    Returns:
+        str: Teilweise enthüllte Antwort (Hinweis).
+    """
     if len(antwort) <= 2:
-        return antwort  
-    reveal = max(1, len(antwort) // 3)  
+        return antwort
+    reveal = max(1, len(antwort) // 3)
     return antwort[:reveal] + "_" * (len(antwort) - reveal)
 
 
 def starten():
+    """
+    Startet das Spiel.
+
+    - Spieler wählt die Welt (Black Swan oder Universität).
+    - Initialisiert die Welt.
+    - Führt die Hauptspiel-Schleife aus, in der Befehle verarbeitet werden.
+    """
     intro()
     wahl = input("> ").strip()
 
@@ -80,7 +114,7 @@ def starten():
             if richtung in welt.aktueller_ort.nachbarn:
                 zielort = welt.aktueller_ort.nachbarn[richtung]
 
-                #  Black Swan Bühne → Schicksalsentscheidung
+                # Black Swan: Schicksalsentscheidung auf der Bühne
                 if isinstance(welt, BlackSwanWelt) and zielort.id == "buehne":
                     confirm = input(
                         Fore.RED + "\n Bist du dir sicher, dass du die Bühne betreten willst? "
@@ -101,7 +135,7 @@ def starten():
                         print(Fore.RED + "\n Dein Geist zerbricht im Wahnsinn – Applaus und Abgrund verschmelzen. " + Style.RESET_ALL)
                     break  # Spielende!
 
-                #  University Hörsaal → Abschlussentscheidung
+                # Universität: Abschlussentscheidung im Hörsaal
                 if isinstance(welt, UniversityWelt) and zielort.id == "hoersaal":
                     confirm = input(
                         Fore.RED + "\n Im Hörsaal entscheidet sich, ob du bestehst. "
@@ -114,7 +148,6 @@ def starten():
                     welt.aktueller_ort = zielort
                     print(zielort.untersuchen())
 
-                    # Entscheidung sofort hier
                     balance = getattr(welt.spieler, "balance", 0)
                     inventar_namen = [obj.name for obj in welt.spieler.inventar]
 
@@ -127,15 +160,15 @@ def starten():
                             print("\n Der Professor merkt, dass du nicht genug weißt – du fällst durch.")
                     else:
                         print("\n Dir fehlen wichtige Unterlagen – du kannst nicht bestehen.")
-                    break  
+                    break
 
                 # Normaler Ortswechsel
                 welt.aktueller_ort = zielort
                 print(welt.aktueller_ort.untersuchen())
 
-                # Rivalin (nur in Black Swan)
+                # Rivalin-Mechanismus (nur Black Swan)
                 if hasattr(welt, "rivalin"):
-                    if welt.aktueller_ort.objekte and random.random() < 0.3:  
+                    if welt.aktueller_ort.objekte and random.random() < 0.3:
                         zielobjekt = random.choice(welt.aktueller_ort.objekte)
                         welt.aktueller_ort.objekte.remove(zielobjekt)
                         print(f"\n⚡ Die Rivalin war schneller und hat {zielobjekt.name} genommen!")
@@ -148,7 +181,7 @@ def starten():
 
                             if eingabe == "help":
                                 print(" Hinweis:", get_hint(frage["antwort"]))
-                                continue  
+                                continue
 
                             if welt.rivalin.check_antwort(frage, eingabe):
                                 print(f"Richtig! {welt.rivalin.name} ist beeindruckt.")
@@ -161,7 +194,7 @@ def starten():
                                 print(f"(Balance: {welt.spieler.balance})")
                                 break
 
-                # Professor (nur in Uni-Welt, außer im Wohnheim)
+                # Professor-Mechanismus 
                 if hasattr(welt, "professor") and welt.aktueller_ort.id != "wohnheim":
                     if random.random() < 0.4:
                         frage = welt.professor.get_frage()
@@ -172,7 +205,7 @@ def starten():
 
                             if eingabe == "help":
                                 print("Hinweis:", get_hint(frage["antwort"]))
-                                continue  
+                                continue
 
                             if welt.professor.check_antwort(frage, eingabe):
                                 welt.professor.belohnen(welt.spieler)
@@ -270,6 +303,7 @@ def starten():
 
 if __name__ == "__main__":
     starten()
+
 
 
 

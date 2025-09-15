@@ -1,23 +1,40 @@
+"""
+University-Welt des Adventure Games.
+
+Der Spieler sammelt Objekte, beantwortet Professorfragen und erreicht
+im Hörsaal das Finale, wo sich entscheidet, ob er besteht.
+"""
+
 from colorama import Fore, Style
 import random
 
-from basis import (
+from rpg.basis import (
     Welt,
     Ort,
     Charakter,
     Objekt,
     QuizNPC,
     ObjektFactory,
-    Kaffee, KaffeeZustand   
+    Kaffee, KaffeeZustand
 )
 
 
-#   Balance-Objekte
-
 class BalanceObjekt(Objekt):
-    """Objekt, das die Balance beeinflusst (+1 = fleißig, -1 = chaotisch)."""
+    """
+    Ein Objekt, das die Balance beeinflusst.
+
+    +1 = fleißig (hilft beim Bestehen), -1 = chaotisch (erschwert das Bestehen).
+    """
 
     def __init__(self, name: str, beschreibung: str, effekt: int = 0):
+        """
+        Initialisiert ein Balance-Objekt.
+
+        Args:
+            name (str): Name des Objekts.
+            beschreibung (str): Textbeschreibung des Objekts.
+            effekt (int): Einfluss auf die Balance (+1 oder -1).
+        """
         assert isinstance(name, str) and name, "Name des BalanceObjekts muss ein nicht-leerer String sein."
         assert isinstance(beschreibung, str) and beschreibung, "Beschreibung muss ein nicht-leerer String sein."
         assert isinstance(effekt, int), "Effekt muss ein Integer sein."
@@ -25,23 +42,37 @@ class BalanceObjekt(Objekt):
         self.effekt = effekt
 
     def benutzen(self, charakter: Charakter = None) -> str:
+        """
+        Verwendet das Objekt und verändert die Balance des Spielers.
+
+        Args:
+            charakter (Charakter): Der Spielercharakter.
+
+        Returns:
+            str: Rückmeldung über die Auswirkung.
+        """
         assert charakter is not None, "Ein BalanceObjekt kann nur mit einem Charakter benutzt werden."
         charakter.balance += self.effekt
         seite = "Jahrgangsbester" if self.effekt > 0 else "Partykind"
         return f"Du benutzt {self.name}. Du fühlst dich eher wie ein {seite}. (Balance: {charakter.balance})"
 
     def to_dict(self):
+        """Serialisiert das Objekt in ein Dictionary."""
         data = super().to_dict()
         data["effekt"] = self.effekt
         return data
 
 
-#   University Welt
-
 class UniversityWelt(Welt):
-    """Die spezielle Welt der Universität."""
+    """
+    Die Welt der Universität.
+
+    Der Spieler bewegt sich zwischen Hörsaal, Bibliothek, Mensa,
+    Labor und Wohnheim. Ziel ist es, im Hörsaal zu bestehen.
+    """
 
     def initialisieren(self):
+        """Erzeugt alle Orte, Objekte, den Spieler und den Professor."""
         # Orte mit IDs
         hoersaal = Ort(
             "hoersaal",
@@ -69,7 +100,7 @@ class UniversityWelt(Welt):
             "Dein Zimmer im Studentenwohnheim, klein und unaufgeräumt."
         )
 
-        # Nachbarn verbinden
+        # Nachbarn sind hier verbunden 
         hoersaal.nachbarn = {"westen": bibliothek, "sueden": mensa}
         bibliothek.nachbarn = {"osten": hoersaal, "sueden": labor}
         mensa.nachbarn = {"norden": hoersaal, "westen": labor}
@@ -100,13 +131,19 @@ class UniversityWelt(Welt):
         self.spieler.balance = 0
         self.aktueller_ort = wohnheim
 
-        # Orte speichern
+        # Orte werden hier gespeichert
         self.orte = [hoersaal, bibliothek, mensa, labor, wohnheim]
 
-        # Professor hinzufügen
+        # Professor wird hinzugefügt
         self.professor = Professor()
 
     def check_siegbedingung(self):
+        """
+        Prüft, ob der Spieler das Spiel gewonnen oder verloren hat.
+
+        Rückgabe:
+            bool: True, wenn das Spiel zu Ende ist, sonst False.
+        """
         assert self.spieler is not None, "Kein Spieler in der Welt vorhanden."
         assert self.aktueller_ort is not None, "Kein aktueller Ort gesetzt."
 
@@ -127,6 +164,15 @@ class UniversityWelt(Welt):
 
     @classmethod
     def from_dict(cls, daten: dict):
+        """
+        Rekonstruiert eine gespeicherte University-Welt aus einem Dictionary.
+
+        Args:
+            daten (dict): Gespeicherte Daten.
+
+        Returns:
+            UniversityWelt: Die rekonstruierte Welt.
+        """
         assert isinstance(daten, dict), "Die geladenen Daten müssen ein Dictionary sein."
         welt = cls()
         welt.initialisieren()
@@ -163,10 +209,16 @@ class UniversityWelt(Welt):
         return welt
 
 
-#   Professor
-
 class Professor(QuizNPC):
+    """
+    Professor-NPC, der Fragen stellt und die Balance des Spielers beeinflusst.
+
+    Richtig beantwortet → Balance +1.
+    Falsch beantwortet → Balance -1.
+    """
+
     def __init__(self):
+        """Initialisiert den Professor mit einer Fragenliste."""
         fragen = [
             {"frage": "Wie viele ECTS-Punkte hat ein typisches Bachelorstudium in Europa?", "antwort": "180"},
             {"frage": "Welches Wort beschreibt die Abschlussarbeit an der Uni?", "antwort": "thesis"},
@@ -175,15 +227,26 @@ class Professor(QuizNPC):
         super().__init__(name="Professor", fragen=fragen)
 
     def bestrafen(self, spieler):
-        """Strafe bei falscher Antwort (nur Balance)."""
+        """
+        Strafe bei falscher Antwort.
+
+        Args:
+            spieler (Charakter): Der Spielercharakter.
+        """
         assert isinstance(spieler, Charakter), "Nur Charaktere können bestraft werden."
         spieler.balance -= 1
         print(" Der Professor schüttelt streng den Kopf. (Balance -1)")
 
     def belohnen(self, spieler):
-        """Belohnung bei richtiger Antwort."""
+        """
+        Belohnung bei richtiger Antwort.
+
+        Args:
+            spieler (Charakter): Der Spielercharakter.
+        """
         spieler.balance += 1
         print(" Der Professor nickt anerkennend. (Balance +1)")
+
 
 
 

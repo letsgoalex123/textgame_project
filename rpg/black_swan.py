@@ -1,23 +1,43 @@
+"""
+Black Swan Spielwelt.
+
+Enthält:
+- BalanceObjekt: beeinflusst die Balance des Spielers (Weißer vs. Schwarzer Schwan).
+- BlackSwanWelt: zentrale Welt mit Orten, Objekten und Spiellogik.
+- Rivalin: Quiz-NPC, der Fragen stellt und die Balance verändert.
+"""
+
 from colorama import Fore, Style
 import random
 
-from basis import (
+from rpg.basis import (
     Welt,
     Ort,
     Charakter,
     Objekt,
     QuizNPC,
-    ObjektFactory,   
+    ObjektFactory,
     Kaffee, KaffeeZustand
 )
 
 
-#   Balance-Objekte
-
 class BalanceObjekt(Objekt):
-    """Objekt, das die Balance des Charakters beeinflusst (+1 = Weißer Schwan, -1 = Schwarzer Schwan)."""
+    """
+    Objekt, das die Balance des Charakters beeinflusst.
+
+    Attribute:
+        effekt (int): +1 = Weißer Schwan, -1 = Schwarzer Schwan.
+    """
 
     def __init__(self, name: str, beschreibung: str, effekt: int = 0):
+        """
+        Erstellt ein BalanceObjekt.
+
+        Args:
+            name (str): Name des Objekts.
+            beschreibung (str): Beschreibung des Objekts.
+            effekt (int): Einfluss auf die Balance (+1 oder -1).
+        """
         assert isinstance(name, str) and name, "Name muss ein nicht-leerer String sein."
         assert isinstance(beschreibung, str) and beschreibung, "Beschreibung muss ein nicht-leerer String sein."
         assert isinstance(effekt, int), "Effekt muss ein Integer sein."
@@ -25,6 +45,15 @@ class BalanceObjekt(Objekt):
         self.effekt = effekt
 
     def benutzen(self, charakter: Charakter = None) -> str:
+        """
+        Benutzt das Objekt und verändert die Balance des Charakters.
+
+        Args:
+            charakter (Charakter): Der Spielercharakter.
+
+        Returns:
+            str: Nachricht über die Wirkung.
+        """
         assert charakter is not None, "Ein BalanceObjekt benötigt einen Charakter zum Benutzen."
         assert hasattr(charakter, "balance"), "Charakter muss eine Balance-Eigenschaft haben."
         balance_vorher = charakter.balance
@@ -35,17 +64,28 @@ class BalanceObjekt(Objekt):
         return f"Du benutzt {self.name}. Du fühlst dich dem {seite} näher. (Balance: {charakter.balance})"
 
     def to_dict(self):
+        """
+        Wandelt das Objekt in ein Dictionary für die Serialisierung um.
+
+        Returns:
+            dict: Objekt-Daten.
+        """
         data = super().to_dict()
         data["effekt"] = self.effekt
         return data
 
 
-#   Black Swan Welt
-
 class BlackSwanWelt(Welt):
-    """Die spezielle Black Swan Spielwelt."""
+    """
+    Die spezielle Black Swan Spielwelt.
+
+    Enthält Orte, Balance-Objekte, den Spieler und die Rivalin.
+    """
 
     def initialisieren(self):
+        """
+        Initialisiert die Spielwelt mit Orten, Objekten, Spieler und Rivalin.
+        """
         # Orte anlegen
         studio = Ort("studio", Fore.CYAN + "Ballettstudio" + Style.RESET_ALL,
                      "Ein Raum voller Spiegel, Ballettstangen und im Hintergrund hört man ein Klavier spielen.")
@@ -62,7 +102,7 @@ class BlackSwanWelt(Welt):
         traumwelt = Ort("traumwelt", Fore.RED + "Traumwelt" + Style.RESET_ALL,
                         "Ein surrealer Ort, an dem Realität und Illusion verschwimmen.")
 
-        # Räume verbinden
+        # Räume werden verbunden
         studio.nachbarn = {"osten": backstage, "sueden": flur}
         backstage.nachbarn = {"westen": studio, "osten": buehne, "sueden": garderobe}
         buehne.nachbarn = {"westen": backstage}
@@ -96,7 +136,7 @@ class BlackSwanWelt(Welt):
         self.spieler.balance = 0
         self.aktueller_ort = wohnung
 
-        # Orte werden gespeichert
+        # Orte werden gespeichert 
         self.orte = [studio, backstage, buehne, wohnung, flur, garderobe, traumwelt]
 
         # Rivalin wird hinzugefügt 
@@ -104,15 +144,24 @@ class BlackSwanWelt(Welt):
 
     @classmethod
     def from_dict(cls, daten: dict):
+        """
+        Rekonstruiert eine gespeicherte Black Swan Welt.
+
+        Args:
+            daten (dict): Gespeicherte Welt-Daten.
+
+        Returns:
+            BlackSwanWelt: Rekonstruierte Spielwelt.
+        """
         welt = cls()
         welt.initialisieren()
 
-        # Spieler wiederherstellen
+        # Spielerwiederherstellung 
         spieler_daten = daten.get("spieler", {})
         welt.spieler._name = spieler_daten.get("name", "Tänzerin")
         welt.spieler.balance = spieler_daten.get("balance", 0)
 
-        # Inventar wird rekonstruiert 
+        # Rekonstruktion des Inventars 
         welt.spieler.inventar = [
             ObjektFactory.from_dict(obj)
             for obj in spieler_daten.get("inventar", [])
@@ -125,7 +174,7 @@ class BlackSwanWelt(Welt):
                 welt.aktueller_ort = ort
                 break
 
-        # Objekte in Orten
+        # Rekonstruktion von Objekten in Orten 
         for ort_daten in daten.get("orte", []):
             for ort in welt.orte:
                 if ort.id == ort_daten["id"]:
@@ -138,7 +187,16 @@ class BlackSwanWelt(Welt):
 
 
 class Rivalin(QuizNPC):
+    """
+    Die Rivalin in der Black Swan Welt.
+
+    Stellt Quizfragen und beeinflusst die Balance.
+    """
+
     def __init__(self):
+        """
+        Initialisiert die Rivalin mit einem Set an Quizfragen.
+        """
         fragen = [
             {"frage": "Welche Farbe symbolisiert den Weißen Schwan?", "antwort": "weiß"},
             {"frage": "Wofür steht der Schwarze Schwan im Ballett?", "antwort": "verführung"},
@@ -154,13 +212,28 @@ class Rivalin(QuizNPC):
         super().__init__(name="Rivalin", fragen=fragen)
 
     def hinweis(self, antwort: str) -> str:
-        """Gibt einen Hinweis zurück: erster + letzter Buchstabe, Rest mit '_'."""
+        """
+        Gibt einen Hinweis zur Antwort zurück.
+
+        Args:
+            antwort (str): Die richtige Antwort.
+
+        Returns:
+            str: Antwort mit erstem und letztem Buchstaben, Rest durch '_'.
+        """
         if len(antwort) <= 2:
             return antwort
         return antwort[0] + "_" * (len(antwort) - 2) + antwort[-1]
 
     def bestrafen(self, spieler):
-        """Wenn der Spieler die Frage falsch beantwortet, sinkt die Balance."""
+        """
+        Bestraft den Spieler bei falscher Antwort.
+
+        Verringert die Balance um 1.
+
+        Args:
+            spieler (Charakter): Der Spielercharakter.
+        """
         assert isinstance(spieler, Charakter), "Bestrafung nur für Charaktere möglich."
         spieler.balance = getattr(spieler, "balance", 0) - 1
         print(" Die Rivalin lacht höhnisch – deine Balance sinkt! (-1 Balance)")
