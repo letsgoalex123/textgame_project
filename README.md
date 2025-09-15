@@ -38,3 +38,4 @@ Ein textbasiertes Adventure-Spiel mit zwei Welten:
 - `speichern datei.json` – Spiel speichern  
 - `laden datei.json` – Spielstand laden  
 - `ende` – Spiel beenden  
+- `help` – Tipps, wenn man die Antwort bei den Quizfragen nicht weiß 
