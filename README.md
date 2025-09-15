@@ -1,16 +1,39 @@
-# Text-RPG Framework: Black Swan Adventure
+# Textgame Projekt 
 
-## Überblick
-Dies ist ein objektorientiertes Framework für textbasierte Rollenspiele (Text-RPGs).  
-Als Beispielwelt wurde das Spiel **Black Swan Adventure** umgesetzt, inspiriert vom Film *Black Swan*.
+Ein textbasiertes Adventure-Spiel mit zwei Welten:
 
-Das Projekt besteht aus:
-- `basis.py`: generisches Framework (Welt, Orte, Charaktere, Objekte, Inventar, Balance)
-- `black_swan.py`: Beispielwelt "Black Swan" mit Balance-Objekten und Rivalin-NPC
-- `main.py`: Spiel-Loop und Steuerung
+- **Black Swan**: Tauche in die Welt des Balletts ein, sammele Objekte, bestehe Quizfragen der Rivalin und entscheide dein Schicksal auf der Bühne.
+- **Universität**: Bestehe Prüfungen, sammle wichtige Objekte, beantworte Fragen des Professors und finde heraus, ob du Jahrgangsbester wirst – oder durchfällst.
 
-## Installation
-1. Repository klonen
-2. Abhängigkeiten installieren:
+---
+
+## Installation & Start
+
+1. Repository klonen:
    ```bash
-   pip install colorama
+   git clone <REPO-URL>
+   cd textgame_projekt
+
+### Abhängigkeiten installieren:
+    ```bash
+    pip install colorama
+
+### Spiel starten
+    ```bash
+    pip -m rpg.main
+
+### Tests ausführen: 
+   ```bash
+   python -m unittest
+
+### Steuerung
+
+- `gehe norden` – in eine Richtung laufen  
+- `ansehen` – aktuellen Ort untersuchen  
+- `nimm <objekt>` – ein Objekt aufnehmen  
+- `lege <objekt>` – ein Objekt ablegen  
+- `benutze <objekt>` – ein Objekt benutzen  
+- `inventar` – zeigt dein Inventar  
+- `speichern datei.json` – Spiel speichern  
+- `laden datei.json` – Spielstand laden  
+- `ende` – Spiel beenden  
