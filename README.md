@@ -11,7 +11,7 @@ Ein textbasiertes Adventure-Spiel mit zwei Welten:
 
 1. Repository klonen:
   
-   git clone <REPO-URL>
+   git clone <https://gitup.uni-potsdam.de/wroblewska/textgame_projekt.git>
    cd textgame_projekt
 
 ### Abhängigkeiten installieren:
@@ -22,9 +22,10 @@ Ein textbasiertes Adventure-Spiel mit zwei Welten:
     
     pip -m rpg.main
 
-### Tests ausführen: 
-   
-   python -m unittest
+### Test ausführen
+    
+    python -m unittest
+
 
 ### Steuerung
 
