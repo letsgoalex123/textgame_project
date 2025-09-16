@@ -1,4 +1,5 @@
 import unittest
+
 from rpg.black_swan import BlackSwanWelt, Rivalin
 
 
@@ -32,4 +33,3 @@ class TestRivalin(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

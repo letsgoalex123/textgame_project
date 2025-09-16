@@ -2,19 +2,22 @@
 Hauptmodul für das Adventure-Framework.
 
 Der Spieler kann zwischen zwei Welten wählen:
-- Black Swan 
-- Universität 
+- Black Swan
+- Universität
 
 Das Spiel läuft in einer Eingabe-Schleife, in der der Spieler Befehle eingibt.
 """
 
-from rpg.black_swan import BlackSwanWelt
-from rpg.university import UniversityWelt
-import random
-from colorama import Fore, Style
-import sys, time
 import json
 import os
+import random
+import sys
+import time
+
+from colorama import Fore, Style
+
+from rpg.black_swan import BlackSwanWelt
+from rpg.university import UniversityWelt
 
 
 def slow_print(text, delay=0.04):
@@ -78,11 +81,17 @@ def starten():
     if wahl == "1":
         welt = BlackSwanWelt()
         welt.initialisieren()
-        print(Fore.MAGENTA + "\n--- Du betrittst die Welt von Black Swan ---\n" + Style.RESET_ALL)
+        print(
+            Fore.MAGENTA
+            + "\n--- Du betrittst die Welt von Black Swan ---\n"
+            + Style.RESET_ALL
+        )
     elif wahl == "2":
         welt = UniversityWelt()
         welt.initialisieren()
-        print(Fore.GREEN + "\n--- Willkommen an der Universität ---\n" + Style.RESET_ALL)
+        print(
+            Fore.GREEN + "\n--- Willkommen an der Universität ---\n" + Style.RESET_ALL
+        )
     else:
         print("Ungültige Auswahl, Spiel wird beendet.")
         return
@@ -116,10 +125,16 @@ def starten():
 
                 # Black Swan: Schicksalsentscheidung auf der Bühne
                 if isinstance(welt, BlackSwanWelt) and zielort.id == "buehne":
-                    confirm = input(
-                        Fore.RED + "\n Bist du dir sicher, dass du die Bühne betreten willst? "
-                        "Dort entscheidet sich dein Schicksal! (ja/nein)\n> " + Style.RESET_ALL
-                    ).strip().lower()
+                    confirm = (
+                        input(
+                            Fore.RED
+                            + "\n Bist du dir sicher, dass du die Bühne betreten willst? "
+                            "Dort entscheidet sich dein Schicksal! (ja/nein)\n> "
+                            + Style.RESET_ALL
+                        )
+                        .strip()
+                        .lower()
+                    )
                     if confirm != "ja":
                         print("Du entscheidest dich, noch nicht die Bühne zu betreten.")
                         continue
@@ -128,19 +143,36 @@ def starten():
                     print(zielort.untersuchen())
                     balance = getattr(welt.spieler, "balance", 0)
                     if balance > 0:
-                        print(Fore.WHITE + "\n Du tanzt als Weißer Schwan – anmutig, rein und strahlend. " + Style.RESET_ALL)
+                        print(
+                            Fore.WHITE
+                            + "\n Du tanzt als Weißer Schwan! Anmutig, rein und strahlend. "
+                            + Style.RESET_ALL
+                        )
                     elif balance < 0:
-                        print(Fore.BLACK + "\n Du wirst der Schwarze Schwan – voller Leidenschaft und Dunkelheit." + Style.RESET_ALL)
+                        print(
+                            Fore.BLACK
+                            + "\n Du wirst der Schwarze Schwan! Voller Leidenschaft und Dunkelheit."
+                            + Style.RESET_ALL
+                        )
                     else:
-                        print(Fore.RED + "\n Dein Geist zerbricht im Wahnsinn – Applaus und Abgrund verschmelzen. " + Style.RESET_ALL)
+                        print(
+                            Fore.RED
+                            + "\n Dein Geist zerbricht im Wahnsinn! Applaus und Abgrund verschmelzen. "
+                            + Style.RESET_ALL
+                        )
                     break  # Spielende!
 
                 # Universität: Abschlussentscheidung im Hörsaal
                 if isinstance(welt, UniversityWelt) and zielort.id == "hoersaal":
-                    confirm = input(
-                        Fore.RED + "\n Im Hörsaal entscheidet sich, ob du bestehst. "
-                        "Willst du wirklich hinein? (ja/nein)\n> " + Style.RESET_ALL
-                    ).strip().lower()
+                    confirm = (
+                        input(
+                            Fore.RED
+                            + "\n Im Hörsaal entscheidet sich, ob du bestehst. "
+                            "Willst du wirklich hinein? (ja/nein)\n> " + Style.RESET_ALL
+                        )
+                        .strip()
+                        .lower()
+                    )
                     if confirm != "ja":
                         print("Du drehst wieder um und sammelst noch mehr Wissen.")
                         continue
@@ -153,13 +185,21 @@ def starten():
 
                     if "Lehrbuch" in inventar_namen and "Diplom" in inventar_namen:
                         if balance >= 2:
-                            print("\n Du überzeugst den Professor mit deinem Wissen – Jahrgangsbester Abschluss! ")
+                            print(
+                                "\n Du überzeugst den Professor mit deinem Wissen – Jahrgangsbester Abschluss! "
+                            )
                         elif balance <= -2:
-                            print("\n Du schummelst dich irgendwie durch – bestanden, aber ohne Glanz.")
+                            print(
+                                "\n Du schummelst dich irgendwie durch! Bestanden, aber ohne Glanz."
+                            )
                         else:
-                            print("\n Der Professor merkt, dass du nicht genug weißt – du fällst durch.")
+                            print(
+                                "\n Der Professor merkt, dass du nicht genug weißt! Du fällst durch."
+                            )
                     else:
-                        print("\n Dir fehlen wichtige Unterlagen – du kannst nicht bestehen.")
+                        print(
+                            "\n Dir fehlen wichtige Unterlagen! Du kannst nicht bestehen."
+                        )
                     break
 
                 # Normaler Ortswechsel
@@ -171,7 +211,9 @@ def starten():
                     if welt.aktueller_ort.objekte and random.random() < 0.3:
                         zielobjekt = random.choice(welt.aktueller_ort.objekte)
                         welt.aktueller_ort.objekte.remove(zielobjekt)
-                        print(f"\n⚡ Die Rivalin war schneller und hat {zielobjekt.name} genommen!")
+                        print(
+                            f"\n⚡ Die Rivalin war schneller und hat {zielobjekt.name} genommen!"
+                        )
 
                         frage = welt.rivalin.get_frage()
                         print(f"\n{welt.rivalin.name} fragt: {frage['frage']}")
@@ -194,11 +236,13 @@ def starten():
                                 print(f"(Balance: {welt.spieler.balance})")
                                 break
 
-                # Professor-Mechanismus 
+                # Professor-Mechanismus
                 if hasattr(welt, "professor") and welt.aktueller_ort.id != "wohnheim":
                     if random.random() < 0.4:
                         frage = welt.professor.get_frage()
-                        print(f"\n {welt.professor.name} taucht plötzlich auf und fragt: {frage['frage']}")
+                        print(
+                            f"\n {welt.professor.name} taucht plötzlich auf und fragt: {frage['frage']}"
+                        )
 
                         while True:
                             eingabe = input("> ").strip().lower()
@@ -225,7 +269,14 @@ def starten():
                 print("Bitte gib ein Objekt an (z. B. 'nimm Buch').")
                 continue
 
-            gefunden = next((obj for obj in welt.aktueller_ort.objekte if obj.name.lower() == objektname), None)
+            gefunden = next(
+                (
+                    obj
+                    for obj in welt.aktueller_ort.objekte
+                    if obj.name.lower() == objektname
+                ),
+                None,
+            )
             if gefunden:
                 welt.aktueller_ort.objekte.remove(gefunden)
                 welt.spieler.inventar.append(gefunden)
@@ -240,7 +291,14 @@ def starten():
                 print("Bitte gib ein Objekt an (z. B. 'lege Buch').")
                 continue
 
-            gefunden = next((obj for obj in welt.spieler.inventar if obj.name.lower() == objektname), None)
+            gefunden = next(
+                (
+                    obj
+                    for obj in welt.spieler.inventar
+                    if obj.name.lower() == objektname
+                ),
+                None,
+            )
             if gefunden:
                 welt.spieler.inventar.remove(gefunden)
                 welt.aktueller_ort.objekte.append(gefunden)
@@ -255,7 +313,14 @@ def starten():
                 print("Bitte gib ein Objekt an (z. B. 'benutze Buch').")
                 continue
 
-            gefunden = next((obj for obj in welt.spieler.inventar if obj.name.lower() == objektname), None)
+            gefunden = next(
+                (
+                    obj
+                    for obj in welt.spieler.inventar
+                    if obj.name.lower() == objektname
+                ),
+                None,
+            )
             if gefunden:
                 print(gefunden.benutzen(welt.spieler))
             else:
@@ -293,7 +358,9 @@ def starten():
             else:
                 welt = UniversityWelt.from_dict(daten)
 
-            assert welt.aktueller_ort is not None, "Geladene Welt hat keinen gültigen Ort."
+            assert (
+                welt.aktueller_ort is not None
+            ), "Geladene Welt hat keinen gültigen Ort."
             print(f"Spiel aus {datei} geladen.")
             print(welt.aktueller_ort.untersuchen())
 
@@ -303,23 +370,3 @@ def starten():
 
 if __name__ == "__main__":
     starten()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

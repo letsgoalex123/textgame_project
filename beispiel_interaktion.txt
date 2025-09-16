@@ -1,0 +1,47 @@
+[35m============================================================
+[36m[1m     Willkommen zu deinem Adventure Framework!
+[35m============================================================[0m
+
+Wähle dein Abenteuer:
+1) Black Swan (Ballett & Wahnsinn)
+2) Universität (Highscore oder Exmatrikulation)
+
+> [35m
+--- Du betrittst die Welt von Black Swan ---
+[0m
+[37mWohnung[0m: Ein kleiner, erdrückender Raum mit abblätternder Tapete und einem rissigen Spiegel.
+Ausgänge: norden
+Objekte: Notenblatt
+> [34mFlur[0m: Schmal und endlos, gesäumt von Spiegeln, die verzerrte Bilder zurückwerfen.
+Ausgänge: norden, sueden
+Objekte: Kaffee
+
+⚡ Die Rivalin war schneller und hat Kaffee genommen!
+
+Rivalin fragt: Wie nennt man den großen Auftritt im Ballett?
+>  Hinweis: pr______
+> Richtig! Rivalin ist beeindruckt.
+Du hast Kaffee zurückgewonnen!
+> [37mWohnung[0m: Ein kleiner, erdrückender Raum mit abblätternder Tapete und einem rissigen Spiegel.
+Ausgänge: norden
+Objekte: Notenblatt
+> Du hast Notenblatt aufgenommen.
+> Du benutzt Notenblatt. Du fühlst dich dem Weißer Schwan näher. (Balance: 1)
+> [34mFlur[0m: Schmal und endlos, gesäumt von Spiegeln, die verzerrte Bilder zurückwerfen.
+Ausgänge: norden, sueden
+Objekte: keine
+> [36mBallettstudio[0m: Ein Raum voller Spiegel, Ballettstangen und im Hintergrund hört man ein Klavier spielen.
+Ausgänge: osten, sueden
+Objekte: Schuhe
+> [35mHinterbühne[0m: Dunkles Licht, Kostüme hängen an Stangen, ein Wispern liegt in der Luft.
+Ausgänge: westen, osten, sueden
+Objekte: Feder
+> Du hast Feder aufgenommen.
+> Du benutzt Feder. Du fühlst dich dem Schwarzer Schwan näher. (Balance: 0)
+> [31m
+ Bist du dir sicher, dass du die Bühne betreten willst? Dort entscheidet sich dein Schicksal! (ja/nein)
+> [0m[33mBühne[0m: Die große Bühne mit schweren roten Vorhängen, bereit für die letzte Aufführung.
+Ausgänge: westen
+Objekte: keine
+[31m
+ Dein Geist zerbricht im Wahnsinn! Applaus und Abgrund verschmelzen. [0m

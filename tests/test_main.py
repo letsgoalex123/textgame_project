@@ -1,6 +1,7 @@
+import io
 import unittest
 from unittest.mock import patch
-import io
+
 from rpg import main
 
 

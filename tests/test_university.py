@@ -1,5 +1,6 @@
 import unittest
-from rpg.university import UniversityWelt, Professor
+
+from rpg.university import Professor, UniversityWelt
 
 
 class TestUniversityWelt(unittest.TestCase):
@@ -35,6 +36,7 @@ class TestProfessor(unittest.TestCase):
         self.assertIn("antwort", frage)
 
         from rpg.basis import Charakter
+
         student = Charakter("Student")
 
         before = student.balance
@@ -44,4 +46,3 @@ class TestProfessor(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

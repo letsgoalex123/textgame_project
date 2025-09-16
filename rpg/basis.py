@@ -10,14 +10,14 @@ Enthält:
 - QuizNPC: NPC mit Fragen und Antworten.
 """
 
-from abc import ABC, abstractmethod
-from enum import Enum
 import json
 import random
-from typing import List, Dict
-
+from abc import ABC, abstractmethod
+from enum import Enum
+from typing import Dict, List
 
 # WELT
+
 
 class Welt(ABC):
     """Abstrakte Basisklasse für eine Spielwelt."""
@@ -61,7 +61,9 @@ class Welt(ABC):
         Args:
             datei (str): Dateiname (muss auf `.json` enden).
         """
-        assert isinstance(datei, str) and datei.endswith(".json"), "Dateiname muss eine JSON-Datei sein."
+        assert isinstance(datei, str) and datei.endswith(
+            ".json"
+        ), "Dateiname muss eine JSON-Datei sein."
         with open(datei, "w", encoding="utf-8") as f:
             json.dump(self.to_dict(), f, ensure_ascii=False, indent=2)
 
@@ -94,16 +96,14 @@ class Welt(ABC):
             "aktueller_ort": self.aktueller_ort.id if self.aktueller_ort else None,
             "spieler": self.spieler.to_dict() if self.spieler else None,
             "orte": [
-                {
-                    "id": ort.id,
-                    "objekte": [obj.to_dict() for obj in ort.objekte]
-                }
+                {"id": ort.id, "objekte": [obj.to_dict() for obj in ort.objekte]}
                 for ort in self.orte
-            ]
+            ],
         }
 
 
 # ORTE
+
 
 class Ort:
     """Ein generischer Ort in der Spielwelt."""
@@ -117,8 +117,12 @@ class Ort:
             name (str): Anzeigename.
             beschreibung (str): Textbeschreibung.
         """
-        assert isinstance(ort_id, str) and ort_id, "Ort-ID muss ein nicht-leerer String sein."
-        assert isinstance(name, str) and name, "Ortsname muss ein nicht-leerer String sein."
+        assert (
+            isinstance(ort_id, str) and ort_id
+        ), "Ort-ID muss ein nicht-leerer String sein."
+        assert (
+            isinstance(name, str) and name
+        ), "Ortsname muss ein nicht-leerer String sein."
         assert isinstance(beschreibung, str), "Beschreibung muss ein String sein."
         self.id = ort_id
         self.name = name
@@ -140,6 +144,7 @@ class Ort:
 
 # CHARAKTERE
 
+
 class Charakter:
     """Ein generischer Charakter (Spieler oder NPC)."""
 
@@ -150,7 +155,9 @@ class Charakter:
         Args:
             name (str): Name des Charakters.
         """
-        assert isinstance(name, str) and name, "Charaktername muss ein nicht-leerer String sein."
+        assert (
+            isinstance(name, str) and name
+        ), "Charaktername muss ein nicht-leerer String sein."
         self._name = name
         self.inventar: List["Objekt"] = []
         self.balance = 0
@@ -167,7 +174,9 @@ class Charakter:
         Returns:
             str: Beschreibung des Charakters.
         """
-        inv = ", ".join(obj.name for obj in self.inventar) if self.inventar else "nichts"
+        inv = (
+            ", ".join(obj.name for obj in self.inventar) if self.inventar else "nichts"
+        )
         return f"{self.name} (Balance: {self.balance}) trägt: {inv}"
 
     def to_dict(self):
@@ -180,11 +189,12 @@ class Charakter:
         return {
             "name": self._name,
             "balance": self.balance,
-            "inventar": [obj.to_dict() for obj in self.inventar]
+            "inventar": [obj.to_dict() for obj in self.inventar],
         }
 
 
 # OBJEKTE
+
 
 class Objekt(ABC):
     """Abstrakte Basisklasse für alle Objekte im Spiel."""
@@ -197,7 +207,9 @@ class Objekt(ABC):
             name (str): Name des Objekts.
             beschreibung (str): Beschreibung des Objekts.
         """
-        assert isinstance(name, str) and name, "Objektname muss ein nicht-leerer String sein."
+        assert (
+            isinstance(name, str) and name
+        ), "Objektname muss ein nicht-leerer String sein."
         assert isinstance(beschreibung, str), "Beschreibung muss ein String sein."
         self.name = name
         self.beschreibung = beschreibung
@@ -238,7 +250,7 @@ class Objekt(ABC):
         return {
             "klasse": self.__class__.__name__,
             "name": self.name,
-            "beschreibung": self.beschreibung
+            "beschreibung": self.beschreibung,
         }
 
 
@@ -274,7 +286,9 @@ class Werkzeug(Objekt):
             beschreibung (str): Beschreibung.
             haltbarkeit (int): Anzahl Nutzungen.
         """
-        assert isinstance(haltbarkeit, int) and haltbarkeit >= 0, "Haltbarkeit muss >= 0 sein."
+        assert (
+            isinstance(haltbarkeit, int) and haltbarkeit >= 0
+        ), "Haltbarkeit muss >= 0 sein."
         super().__init__(name, beschreibung)
         self.haltbarkeit = haltbarkeit
 
@@ -308,8 +322,10 @@ class Werkzeug(Objekt):
 
 # OBJEKTE MIT ZUSTÄNDEN
 
+
 class KaffeeZustand(Enum):
     """Mögliche Zustände eines Kaffees."""
+
     FRISCH = "frisch"
     LAUWARM = "lauwarm"
     VERSCHUETTET = "verschüttet"
@@ -376,6 +392,7 @@ class Kaffee(Objekt):
 
 # OBJEKT-FACTORY
 
+
 class ObjektFactory:
     """Hilfsklasse zum Erzeugen von Objekten aus Dictionaries."""
 
@@ -395,7 +412,11 @@ class ObjektFactory:
         klasse = data.get("klasse")
 
         if klasse == "Werkzeug":
-            return Werkzeug(data["name"], data["beschreibung"], haltbarkeit=data.get("haltbarkeit", 3))
+            return Werkzeug(
+                data["name"],
+                data["beschreibung"],
+                haltbarkeit=data.get("haltbarkeit", 3),
+            )
 
         elif klasse == "Kaffee":
             zustand = KaffeeZustand(data.get("zustand", "frisch"))
@@ -406,17 +427,24 @@ class ObjektFactory:
 
         elif klasse == "BalanceObjekt":
             from blackswan import BalanceObjekt as BlackBalance
+
             from university import BalanceObjekt as UniBalance
+
             try:
-                return BlackBalance(data["name"], data["beschreibung"], effekt=data.get("effekt", 0))
+                return BlackBalance(
+                    data["name"], data["beschreibung"], effekt=data.get("effekt", 0)
+                )
             except Exception:
-                return UniBalance(data["name"], data["beschreibung"], effekt=data.get("effekt", 0))
+                return UniBalance(
+                    data["name"], data["beschreibung"], effekt=data.get("effekt", 0)
+                )
 
         else:
             return Verbrauchsobjekt(data["name"], data["beschreibung"])
 
 
 # QUIZ-NPC Klasse
+
 
 class QuizNPC(Charakter):
     """Ein NPC, der Quizfragen stellt. Kann von Professor, Rivalin etc. geerbt werden."""
@@ -430,8 +458,9 @@ class QuizNPC(Charakter):
             fragen (List[Dict]): Liste mit {'frage', 'antwort'}.
         """
         assert isinstance(name, str) and name, "QuizNPC muss einen Namen haben."
-        assert isinstance(fragen, list) and all("frage" in f and "antwort" in f for f in fragen), \
-            "Fragen müssen eine Liste von Dicts mit 'frage' und 'antwort' sein."
+        assert isinstance(fragen, list) and all(
+            "frage" in f and "antwort" in f for f in fragen
+        ), "Fragen müssen eine Liste von Dicts mit 'frage' und 'antwort' sein."
         super().__init__(name=name)
         self.fragen = fragen
 
@@ -456,8 +485,7 @@ class QuizNPC(Charakter):
         Returns:
             bool: True bei korrekter Antwort.
         """
-        assert "antwort" in frage, "Frage-Dict muss einen Schlüssel 'antwort' enthalten."
+        assert (
+            "antwort" in frage
+        ), "Frage-Dict muss einen Schlüssel 'antwort' enthalten."
         return antwort.strip().lower() == frage["antwort"].lower()
-
-
-

@@ -5,18 +5,12 @@ Der Spieler sammelt Objekte, beantwortet Professorfragen und erreicht
 im Hörsaal das Finale, wo sich entscheidet, ob er besteht.
 """
 
-from colorama import Fore, Style
 import random
 
-from rpg.basis import (
-    Welt,
-    Ort,
-    Charakter,
-    Objekt,
-    QuizNPC,
-    ObjektFactory,
-    Kaffee, KaffeeZustand
-)
+from colorama import Fore, Style
+
+from rpg.basis import (Charakter, Kaffee, KaffeeZustand, Objekt, ObjektFactory,
+                       Ort, QuizNPC, Welt)
 
 
 class BalanceObjekt(Objekt):
@@ -35,8 +29,12 @@ class BalanceObjekt(Objekt):
             beschreibung (str): Textbeschreibung des Objekts.
             effekt (int): Einfluss auf die Balance (+1 oder -1).
         """
-        assert isinstance(name, str) and name, "Name des BalanceObjekts muss ein nicht-leerer String sein."
-        assert isinstance(beschreibung, str) and beschreibung, "Beschreibung muss ein nicht-leerer String sein."
+        assert (
+            isinstance(name, str) and name
+        ), "Name des BalanceObjekts muss ein nicht-leerer String sein."
+        assert (
+            isinstance(beschreibung, str) and beschreibung
+        ), "Beschreibung muss ein nicht-leerer String sein."
         assert isinstance(effekt, int), "Effekt muss ein Integer sein."
         super().__init__(name, beschreibung)
         self.effekt = effekt
@@ -51,7 +49,9 @@ class BalanceObjekt(Objekt):
         Returns:
             str: Rückmeldung über die Auswirkung.
         """
-        assert charakter is not None, "Ein BalanceObjekt kann nur mit einem Charakter benutzt werden."
+        assert (
+            charakter is not None
+        ), "Ein BalanceObjekt kann nur mit einem Charakter benutzt werden."
         charakter.balance += self.effekt
         seite = "Jahrgangsbester" if self.effekt > 0 else "Partykind"
         return f"Du benutzt {self.name}. Du fühlst dich eher wie ein {seite}. (Balance: {charakter.balance})"
@@ -77,30 +77,30 @@ class UniversityWelt(Welt):
         hoersaal = Ort(
             "hoersaal",
             Fore.YELLOW + "Hörsaal" + Style.RESET_ALL,
-            "Der große Hörsaal mit langen Reihen, in dem die Prüfungen geschrieben werden."
+            "Der große Hörsaal mit langen Reihen, in dem die Prüfungen geschrieben werden.",
         )
         bibliothek = Ort(
             "bibliothek",
             Fore.CYAN + "Bibliothek" + Style.RESET_ALL,
-            "Ein stiller Ort voller Bücher, Wissen."
+            "Ein stiller Ort voller Bücher, Wissen.",
         )
         mensa = Ort(
             "mensa",
             Fore.GREEN + "Mensa" + Style.RESET_ALL,
-            "Hier riecht es nach Mittagessen, Studierende sitzen an vielen Tischen."
+            "Hier riecht es nach Mittagessen, Studierende sitzen an vielen Tischen.",
         )
         labor = Ort(
             "labor",
             Fore.MAGENTA + "Labor" + Style.RESET_ALL,
-            "Ein heller Raum voller Geräte, Kabel und flackernder Monitore."
+            "Ein heller Raum voller Geräte, Kabel und flackernder Monitore.",
         )
         wohnheim = Ort(
             "wohnheim",
             Fore.WHITE + "Wohnheim" + Style.RESET_ALL,
-            "Dein Zimmer im Studentenwohnheim, klein und unaufgeräumt."
+            "Dein Zimmer im Studentenwohnheim, klein und unaufgeräumt.",
         )
 
-        # Nachbarn sind hier verbunden 
+        # Nachbarn sind hier verbunden
         hoersaal.nachbarn = {"westen": bibliothek, "sueden": mensa}
         bibliothek.nachbarn = {"osten": hoersaal, "sueden": labor}
         mensa.nachbarn = {"norden": hoersaal, "westen": labor}
@@ -108,10 +108,18 @@ class UniversityWelt(Welt):
         wohnheim.nachbarn = {"norden": labor}
 
         # Objekte
-        lehrbuch = BalanceObjekt("Lehrbuch", "Ein dickes Buch voller wichtiger Inhalte.", effekt=+1)
-        diplom = BalanceObjekt("Diplom", "Das Diplom – dein Beweis für den Abschluss!", effekt=0)
-        laptop = BalanceObjekt("Laptop", "Hilft beim Lernen, wenn er funktioniert.", effekt=+1)
-        spickzettel = BalanceObjekt("Spickzettel", "Ein heimlicher Zettel mit Antworten.", effekt=-1)
+        lehrbuch = BalanceObjekt(
+            "Lehrbuch", "Ein dickes Buch voller wichtiger Inhalte.", effekt=+1
+        )
+        diplom = BalanceObjekt(
+            "Diplom", "Das Diplom – dein Beweis für den Abschluss!", effekt=0
+        )
+        laptop = BalanceObjekt(
+            "Laptop", "Hilft beim Lernen, wenn er funktioniert.", effekt=+1
+        )
+        spickzettel = BalanceObjekt(
+            "Spickzettel", "Ein heimlicher Zettel mit Antworten.", effekt=-1
+        )
 
         # Kaffee ist immer fest in der Mensa
         kaffee = Kaffee(KaffeeZustand.FRISCH)
@@ -152,13 +160,19 @@ class UniversityWelt(Welt):
             if "Lehrbuch" in inventar_namen and "Diplom" in inventar_namen:
                 balance = self.spieler.balance
                 if balance >= 2:
-                    print("\n Du überzeugst den Professor mit deinem Wissen und schaffst den besten Abschluss! ")
+                    print(
+                        "\n Du überzeugst den Professor mit deinem Wissen und schaffst den besten Abschluss! "
+                    )
                     return True
                 elif balance <= -2:
-                    print("\n Du schummelst dich irgendwie durch! Bestanden, aber ohne Glanz.")
+                    print(
+                        "\n Du schummelst dich irgendwie durch! Bestanden, aber ohne Glanz."
+                    )
                     return True
                 else:
-                    print("\n Der Professor merkt, dass du nicht genug weißt! Du fällst durch :(")
+                    print(
+                        "\n Der Professor merkt, dass du nicht genug weißt! Du fällst durch :("
+                    )
                     return True
         return False
 
@@ -173,20 +187,23 @@ class UniversityWelt(Welt):
         Returns:
             UniversityWelt: Die rekonstruierte Welt.
         """
-        assert isinstance(daten, dict), "Die geladenen Daten müssen ein Dictionary sein."
+        assert isinstance(
+            daten, dict
+        ), "Die geladenen Daten müssen ein Dictionary sein."
         welt = cls()
         welt.initialisieren()
 
         # Spieler wiederherstellen
         spieler_daten = daten.get("spieler", {})
-        assert isinstance(spieler_daten, dict), "Spieler-Daten fehlen oder sind fehlerhaft."
+        assert isinstance(
+            spieler_daten, dict
+        ), "Spieler-Daten fehlen oder sind fehlerhaft."
         welt.spieler._name = spieler_daten.get("name", "Student")
         welt.spieler.balance = spieler_daten.get("balance", 0)
 
         # Inventar rekonstruieren
         welt.spieler.inventar = [
-            ObjektFactory.from_dict(obj)
-            for obj in spieler_daten.get("inventar", [])
+            ObjektFactory.from_dict(obj) for obj in spieler_daten.get("inventar", [])
         ]
 
         # Aktueller Ort (über ID)
@@ -220,9 +237,18 @@ class Professor(QuizNPC):
     def __init__(self):
         """Initialisiert den Professor mit einer Fragenliste."""
         fragen = [
-            {"frage": "Wie viele ECTS-Punkte hat ein typisches Bachelorstudium in Europa?", "antwort": "180"},
-            {"frage": "Welches Wort beschreibt die Abschlussarbeit an der Uni?", "antwort": "thesis"},
-            {"frage": "Wie nennt man die Prüfungsphase am Semesterende?", "antwort": "klausurenphase"}
+            {
+                "frage": "Wie viele ECTS-Punkte hat ein typisches Bachelorstudium in Europa?",
+                "antwort": "180",
+            },
+            {
+                "frage": "Welches Wort beschreibt die Abschlussarbeit an der Uni?",
+                "antwort": "thesis",
+            },
+            {
+                "frage": "Wie nennt man die Prüfungsphase am Semesterende?",
+                "antwort": "klausurenphase",
+            },
         ]
         super().__init__(name="Professor", fragen=fragen)
 
@@ -246,16 +272,3 @@ class Professor(QuizNPC):
         """
         spieler.balance += 1
         print(" Der Professor nickt anerkennend. (Balance +1)")
-
-
-
-
-
-
-
-
-
-    
-
-
-

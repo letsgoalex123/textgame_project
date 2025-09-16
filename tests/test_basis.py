@@ -1,5 +1,7 @@
 import unittest
-from rpg.basis import Ort, Charakter, Werkzeug, Kaffee, KaffeeZustand, Verbrauchsobjekt
+
+from rpg.basis import (Charakter, Kaffee, KaffeeZustand, Ort, Verbrauchsobjekt,
+                       Werkzeug)
 
 
 class TestOrt(unittest.TestCase):
@@ -64,4 +66,3 @@ class TestKaffee(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

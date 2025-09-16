@@ -7,18 +7,12 @@ Enthält:
 - Rivalin: Quiz-NPC, der Fragen stellt und die Balance verändert.
 """
 
-from colorama import Fore, Style
 import random
 
-from rpg.basis import (
-    Welt,
-    Ort,
-    Charakter,
-    Objekt,
-    QuizNPC,
-    ObjektFactory,
-    Kaffee, KaffeeZustand
-)
+from colorama import Fore, Style
+
+from rpg.basis import (Charakter, Kaffee, KaffeeZustand, Objekt, ObjektFactory,
+                       Ort, QuizNPC, Welt)
 
 
 class BalanceObjekt(Objekt):
@@ -39,7 +33,9 @@ class BalanceObjekt(Objekt):
             effekt (int): Einfluss auf die Balance (+1 oder -1).
         """
         assert isinstance(name, str) and name, "Name muss ein nicht-leerer String sein."
-        assert isinstance(beschreibung, str) and beschreibung, "Beschreibung muss ein nicht-leerer String sein."
+        assert (
+            isinstance(beschreibung, str) and beschreibung
+        ), "Beschreibung muss ein nicht-leerer String sein."
         assert isinstance(effekt, int), "Effekt muss ein Integer sein."
         super().__init__(name, beschreibung)
         self.effekt = effekt
@@ -54,12 +50,18 @@ class BalanceObjekt(Objekt):
         Returns:
             str: Nachricht über die Wirkung.
         """
-        assert charakter is not None, "Ein BalanceObjekt benötigt einen Charakter zum Benutzen."
-        assert hasattr(charakter, "balance"), "Charakter muss eine Balance-Eigenschaft haben."
+        assert (
+            charakter is not None
+        ), "Ein BalanceObjekt benötigt einen Charakter zum Benutzen."
+        assert hasattr(
+            charakter, "balance"
+        ), "Charakter muss eine Balance-Eigenschaft haben."
         balance_vorher = charakter.balance
         charakter.balance += self.effekt
         balance_nachher = charakter.balance
-        assert balance_nachher == balance_vorher + self.effekt, "Balanceänderung fehlgeschlagen."
+        assert (
+            balance_nachher == balance_vorher + self.effekt
+        ), "Balanceänderung fehlgeschlagen."
         seite = "Weißer Schwan" if self.effekt > 0 else "Schwarzer Schwan"
         return f"Du benutzt {self.name}. Du fühlst dich dem {seite} näher. (Balance: {charakter.balance})"
 
@@ -87,20 +89,41 @@ class BlackSwanWelt(Welt):
         Initialisiert die Spielwelt mit Orten, Objekten, Spieler und Rivalin.
         """
         # Orte anlegen
-        studio = Ort("studio", Fore.CYAN + "Ballettstudio" + Style.RESET_ALL,
-                     "Ein Raum voller Spiegel, Ballettstangen und im Hintergrund hört man ein Klavier spielen.")
-        backstage = Ort("backstage", Fore.MAGENTA + "Hinterbühne" + Style.RESET_ALL,
-                        "Dunkles Licht, Kostüme hängen an Stangen, ein Wispern liegt in der Luft.")
-        buehne = Ort("buehne", Fore.YELLOW + "Bühne" + Style.RESET_ALL,
-                     "Die große Bühne mit schweren roten Vorhängen, bereit für die letzte Aufführung.")
-        wohnung = Ort("wohnung", Fore.WHITE + "Wohnung" + Style.RESET_ALL,
-                      "Ein kleiner, erdrückender Raum mit abblätternder Tapete und einem rissigen Spiegel.")
-        flur = Ort("flur", Fore.BLUE + "Flur" + Style.RESET_ALL,
-                   "Schmal und endlos, gesäumt von Spiegeln, die verzerrte Bilder zurückwerfen.")
-        garderobe = Ort("garderobe", Fore.GREEN + "Garderobe" + Style.RESET_ALL,
-                        "Ein enger Raum voller Make-up, Federn und Kostüme.")
-        traumwelt = Ort("traumwelt", Fore.RED + "Traumwelt" + Style.RESET_ALL,
-                        "Ein surrealer Ort, an dem Realität und Illusion verschwimmen.")
+        studio = Ort(
+            "studio",
+            Fore.CYAN + "Ballettstudio" + Style.RESET_ALL,
+            "Ein Raum voller Spiegel, Ballettstangen und im Hintergrund hört man ein Klavier spielen.",
+        )
+        backstage = Ort(
+            "backstage",
+            Fore.MAGENTA + "Hinterbühne" + Style.RESET_ALL,
+            "Dunkles Licht, Kostüme hängen an Stangen, ein Wispern liegt in der Luft.",
+        )
+        buehne = Ort(
+            "buehne",
+            Fore.YELLOW + "Bühne" + Style.RESET_ALL,
+            "Die große Bühne mit schweren roten Vorhängen, bereit für die letzte Aufführung.",
+        )
+        wohnung = Ort(
+            "wohnung",
+            Fore.WHITE + "Wohnung" + Style.RESET_ALL,
+            "Ein kleiner, erdrückender Raum mit abblätternder Tapete und einem rissigen Spiegel.",
+        )
+        flur = Ort(
+            "flur",
+            Fore.BLUE + "Flur" + Style.RESET_ALL,
+            "Schmal und endlos, gesäumt von Spiegeln, die verzerrte Bilder zurückwerfen.",
+        )
+        garderobe = Ort(
+            "garderobe",
+            Fore.GREEN + "Garderobe" + Style.RESET_ALL,
+            "Ein enger Raum voller Make-up, Federn und Kostüme.",
+        )
+        traumwelt = Ort(
+            "traumwelt",
+            Fore.RED + "Traumwelt" + Style.RESET_ALL,
+            "Ein surrealer Ort, an dem Realität und Illusion verschwimmen.",
+        )
 
         # Räume werden verbunden
         studio.nachbarn = {"osten": backstage, "sueden": flur}
@@ -112,13 +135,25 @@ class BlackSwanWelt(Welt):
         traumwelt.nachbarn = {"westen": garderobe}
 
         # Balance-Objekte
-        schuhe = BalanceObjekt("Schuhe", "Abgetragene Ballettschuhe, schwer von Bedeutung.", effekt=-1)
-        feder = BalanceObjekt("Feder", "Eine einzelne schwarze Feder, weich und beunruhigend.", effekt=-1)
-        maske = BalanceObjekt("Maske", "Eine rissige Maske, die mehr verbirgt als sie zeigt.", effekt=-1)
+        schuhe = BalanceObjekt(
+            "Schuhe", "Abgetragene Ballettschuhe, schwer von Bedeutung.", effekt=-1
+        )
+        feder = BalanceObjekt(
+            "Feder", "Eine einzelne schwarze Feder, weich und beunruhigend.", effekt=-1
+        )
+        maske = BalanceObjekt(
+            "Maske", "Eine rissige Maske, die mehr verbirgt als sie zeigt.", effekt=-1
+        )
 
-        notenblatt = BalanceObjekt("Notenblatt", "Noten für eine zarte, fragile Melodie.", effekt=+1)
-        rose = BalanceObjekt("Rose", "Eine weiße Rose, rein, aber bereits am Welken.", effekt=+1)
-        kleid = BalanceObjekt("Weißes Kleid", "Ein schimmerndes Kostüm, Symbol der Unschuld.", effekt=+1)
+        notenblatt = BalanceObjekt(
+            "Notenblatt", "Noten für eine zarte, fragile Melodie.", effekt=+1
+        )
+        rose = BalanceObjekt(
+            "Rose", "Eine weiße Rose, rein, aber bereits am Welken.", effekt=+1
+        )
+        kleid = BalanceObjekt(
+            "Weißes Kleid", "Ein schimmerndes Kostüm, Symbol der Unschuld.", effekt=+1
+        )
 
         # Kaffee als besonderes Objekt
         kaffee = Kaffee(KaffeeZustand.FRISCH)
@@ -136,10 +171,10 @@ class BlackSwanWelt(Welt):
         self.spieler.balance = 0
         self.aktueller_ort = wohnung
 
-        # Orte werden gespeichert 
+        # Orte werden gespeichert
         self.orte = [studio, backstage, buehne, wohnung, flur, garderobe, traumwelt]
 
-        # Rivalin wird hinzugefügt 
+        # Rivalin wird hinzugefügt
         self.rivalin = Rivalin()
 
     @classmethod
@@ -156,15 +191,14 @@ class BlackSwanWelt(Welt):
         welt = cls()
         welt.initialisieren()
 
-        # Spielerwiederherstellung 
+        # Spielerwiederherstellung
         spieler_daten = daten.get("spieler", {})
         welt.spieler._name = spieler_daten.get("name", "Tänzerin")
         welt.spieler.balance = spieler_daten.get("balance", 0)
 
-        # Rekonstruktion des Inventars 
+        # Rekonstruktion des Inventars
         welt.spieler.inventar = [
-            ObjektFactory.from_dict(obj)
-            for obj in spieler_daten.get("inventar", [])
+            ObjektFactory.from_dict(obj) for obj in spieler_daten.get("inventar", [])
         ]
 
         # Aktueller Ort
@@ -174,7 +208,7 @@ class BlackSwanWelt(Welt):
                 welt.aktueller_ort = ort
                 break
 
-        # Rekonstruktion von Objekten in Orten 
+        # Rekonstruktion von Objekten in Orten
         for ort_daten in daten.get("orte", []):
             for ort in welt.orte:
                 if ort.id == ort_daten["id"]:
@@ -198,16 +232,46 @@ class Rivalin(QuizNPC):
         Initialisiert die Rivalin mit einem Set an Quizfragen.
         """
         fragen = [
-            {"frage": "Welche Farbe symbolisiert den Weißen Schwan?", "antwort": "weiß"},
-            {"frage": "Wofür steht der Schwarze Schwan im Ballett?", "antwort": "verführung"},
-            {"frage": "Wie nennt man den großen Auftritt im Ballett?", "antwort": "premiere"},
-            {"frage": "Wer ist der Komponist des Balletts 'Schwanensee'?", "antwort": "tschaikowski"},
-            {"frage": "Wie nennt man die Schuhe, auf denen Tänzerinnen auf Zehenspitzen tanzen?", "antwort": "spitzenschuhe"},
-            {"frage": "Was symbolisieren Federn im Stück 'Schwanensee'?", "antwort": "verwandlung"},
-            {"frage": "Wie nennt man den Probenprozess vor einer Aufführung?", "antwort": "generalprobe"},
-            {"frage": "Welches Tier ist das zentrale Symbol im Ballett 'Schwanensee'?", "antwort": "schwan"},
-            {"frage": "Was trägt der Schwarze Schwan traditionell für ein Kostüm?", "antwort": "schwarz"},
-            {"frage": "Wie heißt die Rivalin von Odette (Weißer Schwan)?", "antwort": "odile"}
+            {
+                "frage": "Welche Farbe symbolisiert den Weißen Schwan?",
+                "antwort": "weiß",
+            },
+            {
+                "frage": "Wofür steht der Schwarze Schwan im Ballett?",
+                "antwort": "verführung",
+            },
+            {
+                "frage": "Wie nennt man den großen Auftritt im Ballett?",
+                "antwort": "premiere",
+            },
+            {
+                "frage": "Wer ist der Komponist des Balletts 'Schwanensee'?",
+                "antwort": "tschaikowski",
+            },
+            {
+                "frage": "Wie nennt man die Schuhe, auf denen Tänzerinnen auf Zehenspitzen tanzen?",
+                "antwort": "spitzenschuhe",
+            },
+            {
+                "frage": "Was symbolisieren Federn im Stück 'Schwanensee'?",
+                "antwort": "verwandlung",
+            },
+            {
+                "frage": "Wie nennt man den Probenprozess vor einer Aufführung?",
+                "antwort": "generalprobe",
+            },
+            {
+                "frage": "Welches Tier ist das zentrale Symbol im Ballett 'Schwanensee'?",
+                "antwort": "schwan",
+            },
+            {
+                "frage": "Was trägt der Schwarze Schwan traditionell für ein Kostüm?",
+                "antwort": "schwarz",
+            },
+            {
+                "frage": "Wie heißt die Rivalin von Odette (Weißer Schwan)?",
+                "antwort": "odile",
+            },
         ]
         super().__init__(name="Rivalin", fragen=fragen)
 
@@ -236,5 +300,4 @@ class Rivalin(QuizNPC):
         """
         assert isinstance(spieler, Charakter), "Bestrafung nur für Charaktere möglich."
         spieler.balance = getattr(spieler, "balance", 0) - 1
-        print(" Die Rivalin lacht höhnisch – deine Balance sinkt! (-1 Balance)")
-
+        print(" Die Rivalin lacht höhnisch! Deine Balance sinkt! (-1 Balance)")
