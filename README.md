@@ -3,7 +3,7 @@
 Ein textbasiertes Adventure-Spiel mit zwei Welten:
 
 - **Black Swan**: Tauche in die Welt des Balletts ein, sammele Objekte, bestehe Quizfragen der Rivalin und entscheide dein Schicksal auf der Bühne.
-- **Universität**: Bestehe Prüfungen, sammle wichtige Objekte, beantworte Fragen des Professors und finde heraus, ob du Jahrgangsbester wirst – oder durchfällst.
+- **Universität**: Bestehe Prüfungen, sammle wichtige Objekte, beantworte Fragen des Professors und finde heraus, ob du Jahrgangsbester wirst oder durchfällst.
 
 ---
 
@@ -12,7 +12,10 @@ Ein textbasiertes Adventure-Spiel mit zwei Welten:
 1. Repository klonen:
   
    git clone <https://gitup.uni-potsdam.de/wroblewska/textgame_projekt.git>
-   cd textgame_projekt
+
+### Voraussetzungen:
+
+  - Python 3.11
 
 ### Abhängigkeiten installieren:
     
@@ -20,7 +23,7 @@ Ein textbasiertes Adventure-Spiel mit zwei Welten:
 
 ### Spiel starten
     
-    pip -m rpg.main
+    python -m rpg.main
 
 ### Test ausführen
     
